@@ -1,0 +1,55 @@
+
+<div class="app-container">
+  <header class="search-section">
+    <form (ngSubmit)="onSearch()" class="search-bar">
+      <input type="text" [(ngModel)]="cityInput" name="city" placeholder="Search city..." autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <p *ngIf="errorMessage" class="error-text">{{ errorMessage }}</p>
+  </header>
+
+  <main class="current-weather-card" *ngIf="currentWeather">
+    <div class="weather-main">
+      <div class="location-info">
+        <h1>{{ currentWeather.name }}, {{ currentWeather.sys.country }}</h1>
+        <p class="subtitle">{{ currentWeather.dt * 1000 | date:'fullDate' }}</p>
+      </div>
+      <div class="temp-display">
+        <span class="weather-icon">{{ getWeatherEmoji(currentWeather.weather[0].icon) }}</span>
+        <span class="temperature">{{ currentWeather.main.temp | number:'1.0-0' }}°</span>
+      </div>
+    </div>
+
+    <div class="weather-meta">
+      <p class="condition-text">{{ currentWeather.weather[0].description | titlecase }}</p>
+      <div class="weather-stats">
+        <div class="stat-item">
+          <span class="stat-label">Feels Like</span>
+          <span class="stat-value">{{ currentWeather.main.feels_like | number:'1.0-0' }}°</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Humidity</span>
+          <span class="stat-value">{{ currentWeather.main.humidity }}%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Wind</span>
+          <span class="stat-value">{{ (currentWeather.wind.speed * 3.6) | number:'1.0-0' }} km/h</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="forecast-section" *ngIf="forecastList.length > 0">
+    <h2 class="section-title">5-Day Forecast</h2>
+    <div class="forecast-row">
+      <div class="forecast-card" *ngFor="let day of forecastList">
+        <span class="day">{{ day.dt * 1000 | date:'EEE' }}</span>
+        <span class="icon">{{ getWeatherEmoji(day.weather[0].icon) }}</span>
+        <div class="temps">
+          <span class="high">{{ day.main.temp_max | number:'1.0-0' }}°</span>
+          <span class="low">{{ day.main.temp_min | number:'1.0-0' }}°</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
