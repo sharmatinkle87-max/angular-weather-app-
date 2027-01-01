@@ -1,7 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { WeatherService } from './services/weather';
 
 @Component({
   selector: 'app-root',
@@ -10,47 +9,73 @@ import { WeatherService } from './services/weather';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App implements OnInit {
-  cityInput = '';
-  currentWeather: any = null;
-  forecastList: any[] = [];
-  errorMessage = '';
+export class App {
+  currentUnit: 'C' | 'F' = 'C';
+  searchQuery: string = '';
+  errorMessage: string = '';
 
-  constructor(private weatherService: WeatherService) {}
+  sampleWeather = {
+    city: 'Bhopal',
+    current: {
+      temp: 28,
+      condition: 'sunny',
+      humidity: 45,
+      windSpeed: 12
+    },
+    daily: [
+      { date: '2027-01-01', minTemp: 14, maxTemp: 28, condition: 'sunny' },
+      { date: '2027-01-02', minTemp: 15, maxTemp: 27, condition: 'cloudy' },
+      { date: '2027-01-03', minTemp: 13, maxTemp: 24, condition: 'rain' },
+      { date: '2027-01-04', minTemp: 12, maxTemp: 25, condition: 'sunny' },
+      { date: '2027-01-05', minTemp: 14, maxTemp: 26, condition: 'cloudy' },
+      { date: '2027-01-06', minTemp: 15, maxTemp: 29, condition: 'sunny' },
+      { date: '2027-01-07', minTemp: 16, maxTemp: 28, condition: 'sunny' }
+    ]
+  };
 
-  ngOnInit() {
-    this.fetchWeather('Bhopal');
+  toFahrenheit(c: number): number {
+    return (c * 9) / 5 + 32;
   }
 
-  onSearch() {
-    if (this.cityInput.trim()) {
-      this.fetchWeather(this.cityInput.trim());
-      this.cityInput = '';
-    }
+  formatTemp(c: number): string {
+    const temp = this.currentUnit === 'C' ? c : this.toFahrenheit(c);
+    return `${Math.round(temp)}°${this.currentUnit}`;
   }
 
-  fetchWeather(city: string) {
-    this.errorMessage = '';
-    this.weatherService.getWeather(city).subscribe({
-      next: (res: any) => {
-        this.currentWeather = res.current;
-        this.forecastList = res.forecast.list
-          .filter((item: any) => item.dt_txt.includes('12:00:00'))
-          .slice(0, 5);
-      },
-      error: () => {
-        this.errorMessage = 'City not found or API key not active yet.';
-      }
-    });
-  }
-
-  getWeatherEmoji(iconCode: string): string {
-    const iconMap: Record<string, string> = {
-      '01d': '☀️', '01n': '🌙', '02d': '⛅', '02n': '☁️',
-      '03d': '☁️', '03n': '☁️', '04d': '☁️', '04n': '☁️',
-      '09d': '🌧️', '09n': '🌧️', '10d': '🌦️', '10n': '🌧️',
-      '11d': '⛈️', '11n': '⛈️', '13d': '❄️', '13n': '❄️', '50d': '🌫️', '50n': '🌫️'
+  getWeatherEmoji(condition: string): string {
+    const map: Record<string, string> = {
+      sunny: '☀️',
+      cloudy: '☁️',
+      rain: '🌧️'
     };
-    return iconMap[iconCode] || '🌤️';
+    return map[condition.toLowerCase()] || '🌤️';
+  }
+
+  getDayName(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('en-IN', { weekday: 'short' });
+  }
+
+  getBackgroundColor(): string {
+    const colors: Record<string, string> = {
+      sunny: '#FFE57F',
+      cloudy: '#CFD8DC',
+      rain: '#90CAF9'
+    };
+    return colors[this.sampleWeather.current.condition.toLowerCase()] || '#F5F5F5';
+  }
+
+  toggleUnit(): void {
+    this.currentUnit = this.currentUnit === 'C' ? 'F' : 'C';
+  }
+
+  onSearch(): void {
+    const typedCity = this.searchQuery.trim();
+    if (!typedCity) {
+      this.errorMessage = 'Please enter a city name before searching.';
+      return;
+    }
+    this.errorMessage = '';
+    this.sampleWeather.city = typedCity;
+    this.searchQuery = '';
   }
 }
